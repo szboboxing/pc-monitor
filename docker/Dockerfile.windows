@@ -1,0 +1,19 @@
+# PC Monitor - Windows Server 容器版
+# 注意：Windows Server 容器基础镜像版本必须与宿主内核版本匹配：
+#   Windows Server 2025      -> mcr.microsoft.com/windows/servercore:ltsc2025
+#   Windows Server 2022      -> mcr.microsoft.com/windows/servercore:ltsc2022
+#   Windows Server 2019      -> mcr.microsoft.com/windows/servercore:ltsc2019
+# 下面默认 ltsc2025（当前实测宿主）。换系统请改 FROM 标签。
+FROM mcr.microsoft.com/windows/servercore:ltsc2025
+
+SHELL ["powershell", "-Command", "$ErrorActionPreference = 'Stop';"]
+
+WORKDIR C:\\app
+ENV PORT=8765
+
+COPY pc-monitor.html query.py query_linux.py pc-monitor-server.py config.json ./
+
+EXPOSE 8765
+
+# Windows 容器内 sys.platform='win32'，服务端自动加载 query.py（Windows 采集层）。
+CMD ["python", "pc-monitor-server.py"]

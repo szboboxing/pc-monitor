@@ -1,0 +1,38 @@
+# 运行时与本地数据，不应提交
+__pycache__/
+*.pyc
+*.pyo
+
+# 采集产生的本地数据
+history.json
+hist_diag.json
+traffic.json
+server-status.log
+*.log
+data/
+
+# 本地配置（含米家 token 等，发布时不带）
+# 注意：docker/config.json 是构建必需的空白模板，需要提交，故不忽略
+/config.json
+windows/config.json
+
+# 打包产物与依赖二进制
+*.zip
+*.exe
+runtime/
+dotnet/
+LiteMonitor*/
+driver/
+
+# 备份文件
+*.bak
+*.bak_*
+*.orig
+*.pristine
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

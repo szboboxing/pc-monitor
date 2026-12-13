@@ -1,0 +1,15 @@
+{
+  "name": "迷你机状态",
+  "short_name": "电脑状态",
+  "description": "CPU、硬盘、内存、GPU、网络的实时运行状态",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e1116",
+  "theme_color": "#0e1116",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

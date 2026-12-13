@@ -1,0 +1,37 @@
+# PC Monitor - Linux 宿主监控（Docker）
+# 读取宿主机真实硬件：容器需以 --privileged 运行，并挂载 /proc /sys
+#
+# 国内网络（如飞牛 NAS）拉不到 Docker Hub 时，构建时覆盖基础镜像，例如：
+#   docker compose -f docker-compose.linux.yml build \
+#     --build-arg BASE_IMAGE=docker.m.daocloud.io/library/python:3.13-slim \
+#     --build-arg APT_MIRROR=mirrors.aliyun.com
+ARG BASE_IMAGE=python:3.13-slim
+FROM ${BASE_IMAGE}
+
+ENV PYTHONUNBUFFERED=1 \
+    TZ=Asia/Shanghai \
+    PORT=8765
+
+# 可选替换 Debian 软件源（国内加速）；默认官方源不改动
+ARG APT_MIRROR=""
+RUN set -eux; \
+    if [ -n "$APT_MIRROR" ]; then \
+        for f in /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list; do \
+            [ -f "$f" ] && sed -i "s|deb.debian.org|$APT_MIRROR|g; s|security.debian.org|$APT_MIRROR|g" "$f" || true; \
+        done; \
+    fi; \
+    apt-get update -qq; \
+    apt-get install -y -qq --no-install-recommends dmidecode tzdata; \
+    rm -rf /var/lib/apt/lists/*; \
+    ln -snf /usr/share/zoneinfo/$TZ /etc/localtime; \
+    echo $TZ > /etc/timezone
+
+WORKDIR /app
+
+COPY pc-monitor.html query_linux.py pc-monitor-server.py config.json ./
+
+RUN mkdir -p /app/data
+
+EXPOSE 8765
+
+CMD ["python", "pc-monitor-server.py"]

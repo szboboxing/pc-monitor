@@ -1,0 +1,14 @@
+# Windows Server 容器版（process 隔离）
+# 说明：普通 Windows 容器读的是「容器视角」的系统信息（共享宿主内核的 CPU/内存）。
+# 若要读取宿主机完整硬件（温度等），请改用文末「Host Process 容器」方案，见 部署说明。
+services:
+  pc-monitor:
+    build:
+      context: .
+      dockerfile: Dockerfile.windows
+    container_name: pc-monitor-win
+    restart: unless-stopped
+    ports:
+      - "8765:8765"
+    volumes:
+      - .\data:C:\app\data

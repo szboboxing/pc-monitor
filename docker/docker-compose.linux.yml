@@ -1,0 +1,24 @@
+services:
+  pc-monitor:
+    build:
+      context: .
+      dockerfile: Dockerfile.linux
+      args:
+        # 国内（如飞牛 NAS）拉不到 Docker Hub 时，取消下面一行的注释换成国内镜像
+        # BASE_IMAGE: docker.m.daocloud.io/library/python:3.13-slim
+        BASE_IMAGE: ${BASE_IMAGE:-python:3.13-slim}
+        APT_MIRROR: ${APT_MIRROR:-}
+    image: pc-monitor:docker
+    container_name: pc-monitor
+    restart: unless-stopped
+    # 读宿主 /sys/class/hwmon 温度、/sys/firmware/dmi 内存频率需要 privileged
+    privileged: true
+    pid: host
+    ports:
+      - "8765:8765"
+    volumes:
+      - /proc:/proc:ro
+      - /sys:/sys:ro
+      - ./data:/app/data
+    environment:
+      - TZ=Asia/Shanghai
