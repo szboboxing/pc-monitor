@@ -17,7 +17,7 @@
 
 - **零第三方依赖**：两套采集层都只用 Python 标准库，不需要装 pip 包（米家功耗为可选项）。
 - **动态硬件识别**：CPU 型号 / 核心 / 线程 / 主频、内存容量与频率、磁盘型号与温度、GPU 型号，换机器自动显示真实配置。
-- **温度曲线**：服务端每 30 秒采样写入 `history.json`，滚动保留 48 小时，页面自动重绘。
+- **温度曲线**：服务端每 60 秒采样写入 `history.json`，滚动保留 48 小时，页面自动重绘（状态缓存为 30 秒，故数字最迟半分钟内变化）。
 - **流量统计**：实时上/下行速率、今日流量、开机以来流量、累计流量。
 - **软件运行状态**：按进程名检测 WorkBuddy / RustDesk / LiteMonitor 等是否在跑。
 - **可选米家插座功耗**：**只读**，见下方安全红线。
@@ -70,7 +70,7 @@ curl -s http://127.0.0.1:8765/api/status | head -c 300
 ├── windows/                    Windows 单机版源码
 │   ├── pc-monitor.html         前端页面（单文件，图标内嵌）
 │   ├── query.py                采集层：注册表/WMI/SMBIOS/ctypes
-│   ├── pc-monitor-server.py    HTTP 服务 + 30s 采样 + history.json
+│   ├── pc-monitor-server.py    HTTP 服务 + 60s 采样 + history.json
 │   ├── start-server.py         脱离会话常驻启动
 │   ├── guardian.py             守护：端口/进程掉了自动拉起
 │   ├── config.example.json     配置模板（LiteMonitor 目录、米家插座）
@@ -88,7 +88,8 @@ curl -s http://127.0.0.1:8765/api/status | head -c 300
 │   └── config.json
 └── docs/
     ├── Windows-部署说明.md
-    └── Docker-部署说明.md
+    ├── Docker-部署说明.md
+    └── 开发交接.md              单文件完整交接文档（V2.3，17 章）
 ```
 
 > `docker/query.py`、`docker/pc-monitor.html` 是 `windows/` 下同名文件的副本——因为 Docker 构建上下文必须自包含。两处如需修改，请同步。
@@ -138,6 +139,14 @@ curl -s http://127.0.0.1:8765/api/status | head -c 300
 
 - Docker 版需要 `privileged: true` 与 `pid: host` 才能读宿主硬件；不放心可去掉，温度与内存频率会降级为 `--`，其余字段不受影响。
 - 服务只监听局域网，未内置鉴权。**不要直接暴露到公网**；如需外网访问，请套反向代理并加认证。
+
+---
+
+## 开发文档
+
+需要改代码、换机器接手、或交给别的 AI 工具继续开发，读 [`docs/开发交接.md`](docs/开发交接.md)。
+
+它是单文件自包含的：30 个文件逐个职责、`/api/status` 9 个顶层字段完整契约、两套采集层（Windows / Linux）实现细节、服务端线程模型、已知问题清单（11 条，含图纸与代码不符处）、安全红线、修改指南。不需要再读其他文档。
 
 ---
 
